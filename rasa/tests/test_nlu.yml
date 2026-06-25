@@ -1,0 +1,254 @@
+version: "3.1"
+
+nlu_accuracy_threshold: 0.95
+entity_accuracy_threshold: 0.90
+
+nlu:
+
+# ─── greet ─────────────────────────────────────────────────────────────────────
+- text: "hello"
+  intent: greet
+
+- text: "good morning"
+  intent: greet
+
+- text: "hey, I need to book an appointment"
+  intent: greet
+
+# ─── goodbye ───────────────────────────────────────────────────────────────────
+- text: "goodbye"
+  intent: goodbye
+
+- text: "thanks, that's all I needed"
+  intent: goodbye
+
+- text: "bye bye"
+  intent: goodbye
+
+# ─── book_appointment ──────────────────────────────────────────────────────────
+- text: "I want to book an appointment"
+  intent: book_appointment
+
+- text: "Book me with Dr. Omondi on Friday at 10am"
+  intent: book_appointment
+  entities:
+    - start: 12
+      end: 22
+      value: "Dr. Omondi"
+      entity: doctor_name
+    - value: "Friday"
+      entity: date
+    - value: "10am"
+      entity: time
+
+- text: "I need to see a cardiologist tomorrow"
+  intent: book_appointment
+  entities:
+    - value: "cardiologist"
+      entity: specialty
+    - value: "tomorrow"
+      entity: date
+
+- text: "Schedule a consultation with Dr. Kimani for next Monday at 2pm"
+  intent: book_appointment
+  entities:
+    - value: "Dr. Kimani"
+      entity: doctor_name
+    - value: "consultation"
+      entity: appointment_type
+    - value: "next Monday"
+      entity: date
+    - value: "2pm"
+      entity: time
+
+- text: "I need to see someone about my knee"
+  intent: book_appointment
+
+- text: "Can I get an appointment?"
+  intent: book_appointment
+
+- text: "Book a vaccination for Monday morning"
+  intent: book_appointment
+  entities:
+    - value: "vaccination"
+      entity: appointment_type
+    - value: "Monday"
+      entity: date
+    - value: "morning"
+      entity: time
+
+- text: "I'd like to see a skin doctor"
+  intent: book_appointment
+  entities:
+    - value: "skin doctor"
+      entity: specialty
+
+- text: "I need a follow-up appointment with my heart doctor"
+  intent: book_appointment
+  entities:
+    - value: "follow-up"
+      entity: appointment_type
+    - value: "heart doctor"
+      entity: specialty
+
+- text: "Book me a lab test for 2024-12-15 at 09:00"
+  intent: book_appointment
+  entities:
+    - value: "lab test"
+      entity: appointment_type
+    - value: "2024-12-15"
+      entity: date
+    - value: "09:00"
+      entity: time
+
+# ─── reschedule_appointment ────────────────────────────────────────────────────
+- text: "I need to reschedule my appointment"
+  intent: reschedule_appointment
+
+- text: "Can I move my Friday appointment to Monday?"
+  intent: reschedule_appointment
+  entities:
+    - value: "Friday"
+      entity: date
+    - value: "Monday"
+      entity: date
+
+- text: "Please reschedule APT-001 to Thursday at 2pm"
+  intent: reschedule_appointment
+  entities:
+    - value: "APT-001"
+      entity: appointment_id
+    - value: "Thursday"
+      entity: date
+    - value: "2pm"
+      entity: time
+
+- text: "Change my appointment time to 3pm tomorrow"
+  intent: reschedule_appointment
+  entities:
+    - value: "3pm"
+      entity: time
+    - value: "tomorrow"
+      entity: date
+
+# ─── cancel_appointment ────────────────────────────────────────────────────────
+- text: "Cancel my appointment"
+  intent: cancel_appointment
+
+- text: "Please cancel booking APT-789"
+  intent: cancel_appointment
+  entities:
+    - value: "APT-789"
+      entity: appointment_id
+
+- text: "I want to cancel my Friday appointment"
+  intent: cancel_appointment
+  entities:
+    - value: "Friday"
+      entity: date
+
+- text: "Cancel my 10am appointment on Monday"
+  intent: cancel_appointment
+  entities:
+    - value: "10am"
+      entity: time
+    - value: "Monday"
+      entity: date
+
+# ─── check_availability ────────────────────────────────────────────────────────
+- text: "What slots are available on Friday?"
+  intent: check_availability
+  entities:
+    - value: "Friday"
+      entity: date
+
+- text: "Is Dr. Kimani available tomorrow afternoon?"
+  intent: check_availability
+  entities:
+    - value: "Dr. Kimani"
+      entity: doctor_name
+    - value: "tomorrow"
+      entity: date
+    - value: "afternoon"
+      entity: time_range
+
+- text: "Any openings for cardiology next week?"
+  intent: check_availability
+  entities:
+    - value: "cardiology"
+      entity: specialty
+    - value: "next week"
+      entity: date
+
+- text: "Show me available times for a dermatologist on Monday"
+  intent: check_availability
+  entities:
+    - value: "dermatologist"
+      entity: specialty
+    - value: "Monday"
+      entity: date
+
+# ─── provide_patient_info ──────────────────────────────────────────────────────
+- text: "My name is John Doe, phone 0712345678"
+  intent: provide_patient_info
+  entities:
+    - value: "John Doe"
+      entity: patient_name
+    - value: "0712345678"
+      entity: phone_number
+
+- text: "I was born on 1990-05-15"
+  intent: provide_patient_info
+  entities:
+    - value: "1990-05-15"
+      entity: date_of_birth
+
+- text: "My national ID is 12345678"
+  intent: provide_patient_info
+  entities:
+    - value: "12345678"
+      entity: id_number
+
+# ─── confirm ───────────────────────────────────────────────────────────────────
+- text: "yes"
+  intent: confirm
+
+- text: "that's correct"
+  intent: confirm
+
+- text: "sounds good, go ahead"
+  intent: confirm
+
+# ─── deny ──────────────────────────────────────────────────────────────────────
+- text: "no"
+  intent: deny
+
+- text: "that's not right, please change it"
+  intent: deny
+
+- text: "no, I want a different time"
+  intent: deny
+
+# ─── ask_wait_time ─────────────────────────────────────────────────────────────
+- text: "How long is the wait time?"
+  intent: ask_wait_time
+
+- text: "How many people are in the queue?"
+  intent: ask_wait_time
+
+# ─── ask_directions ────────────────────────────────────────────────────────────
+- text: "Where is the clinic located?"
+  intent: ask_directions
+
+- text: "How do I get there?"
+  intent: ask_directions
+
+# ─── out_of_scope ──────────────────────────────────────────────────────────────
+- text: "What's the weather today?"
+  intent: out_of_scope
+
+- text: "Tell me a joke"
+  intent: out_of_scope
+
+- text: "Book me a flight to London"
+  intent: out_of_scope

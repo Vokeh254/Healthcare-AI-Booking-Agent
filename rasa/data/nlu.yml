@@ -1,0 +1,290 @@
+version: "3.1"
+
+nlu:
+
+# ─── greet ────────────────────────────────────────────────────────────────────
+- intent: greet
+  examples: |
+    - hello
+    - hi
+    - hey
+    - good morning
+    - good afternoon
+    - good evening
+    - hi there
+    - hey there
+    - howdy
+    - greetings
+    - what's up
+    - hiya
+    - hello there
+    - hi, I need help
+    - good day
+
+# ─── goodbye ──────────────────────────────────────────────────────────────────
+- intent: goodbye
+  examples: |
+    - goodbye
+    - bye
+    - see you later
+    - thanks, bye
+    - that's all, thank you
+    - I'm done
+    - thank you, goodbye
+    - ok bye
+    - see ya
+    - take care
+    - I'm all set
+    - that will be all
+    - thanks for your help
+    - no more questions
+    - done, thanks
+
+# ─── book_appointment ─────────────────────────────────────────────────────────
+- intent: book_appointment
+  examples: |
+    - Book me with [Dr. Omondi](doctor_name) on [Friday](date) at [10am](time)
+    - I want to book an appointment with [Dr. Kimani](doctor_name)
+    - Schedule an appointment with a [cardiologist](specialty) for [tomorrow](date)
+    - I need to see a [dermatologist](specialty) on [Monday](date) at [2pm](time)
+    - Can I book an appointment?
+    - I'd like to make an appointment please
+    - Book me in for a [consultation](appointment_type) with [Dr. Mwangi](doctor_name)
+    - I need to see someone about my back
+    - I'm not feeling well and need to see a doctor
+    - Set up an appointment for a [follow-up](appointment_type) on [next Tuesday](date)
+    - I want to schedule a [lab test](appointment_type) for [next Monday](date) at [9am](time)
+    - Can I get an appointment with a [general practitioner](specialty)?
+    - I need a doctor's appointment as soon as possible
+    - Please book me in to see [Dr. Wanjiku](doctor_name) at [3pm](time) on [Thursday](date)
+    - I'd like to see a [pediatrician](specialty) for my child
+    - Book a [vaccination](appointment_type) appointment
+    - I need to see someone in [orthopedics](specialty)
+    - Can I see a [heart doctor](specialty) this week?
+    - Schedule me for a [check-up](appointment_type) with [Dr. Otieno](doctor_name)
+    - I want an appointment for [2024-12-15](date) at [11:00](time)
+    - Book appointment with [gynecologist](specialty)
+    - I need a [follow-up](appointment_type) with my doctor
+    - Get me an appointment with [Dr. Hassan](doctor_name)
+    - I'd like to visit the clinic on [Saturday](date)
+    - Appointment with [Dr. Kamau](doctor_name) for [Monday](date) please
+
+# ─── reschedule_appointment ───────────────────────────────────────────────────
+- intent: reschedule_appointment
+  examples: |
+    - I need to reschedule my appointment
+    - Can I move my [Friday](date) appointment to [Monday](date)?
+    - I want to change my appointment from [tomorrow](date) to [next week](date)
+    - Please reschedule appointment [APT-001](appointment_id) to [Thursday](date) at [2pm](time)
+    - I can't make my [10am](time) appointment, can we move it?
+    - Reschedule my booking for [next Monday](date)
+    - Move my [Dr. Omondi](doctor_name) appointment to [Wednesday](date)
+    - I'd like to change the time of my appointment to [3pm](time)
+    - Can my appointment be shifted to [next Tuesday](date)?
+    - I need to move appointment [APT-123](appointment_id) to [Friday](date) at [4pm](time)
+    - Change my appointment from [9am](time) to [11am](time) on [the same day](date)
+    - Reschedule appointment [B00234](appointment_id)
+    - I want to move my check-up to [next week](date)
+    - Can I change the date of my upcoming appointment?
+    - Please push my appointment to [the 20th](date)
+
+# ─── cancel_appointment ───────────────────────────────────────────────────────
+- intent: cancel_appointment
+  examples: |
+    - I need to cancel my appointment
+    - Please cancel my booking for [tomorrow](date)
+    - Cancel appointment [APT-456](appointment_id)
+    - I want to cancel my [Friday](date) appointment
+    - Can you cancel my appointment with [Dr. Kimani](doctor_name)?
+    - I won't be able to make it, please cancel
+    - Cancel my [10am](time) appointment on [Monday](date)
+    - Please remove my booking [APT-789](appointment_id)
+    - I'd like to cancel my upcoming check-up
+    - Cancel all my appointments
+    - I need to cancel appointment number [APT-001](appointment_id)
+    - Please cancel my [follow-up](appointment_type) appointment
+    - I want to remove my booking for [next Tuesday](date)
+    - Cancel my slot with [Dr. Mwangi](doctor_name)
+    - I can no longer attend, please cancel
+
+# ─── check_availability ───────────────────────────────────────────────────────
+- intent: check_availability
+  examples: |
+    - What slots are available with [Dr. Omondi](doctor_name)?
+    - Is there any availability on [Friday](date)?
+    - When is [Dr. Kimani](doctor_name) free this week?
+    - Show me available times for a [cardiologist](specialty) on [Monday](date)
+    - What appointments are available [tomorrow](date)?
+    - Are there any open slots in [cardiology](specialty) this week?
+    - Check if [Dr. Wanjiku](doctor_name) is available on [Thursday](date) [afternoon](time_range)
+    - What times are free on [Saturday](date)?
+    - Is [Dr. Hassan](doctor_name) available [this week](date)?
+    - Any openings for a [dermatologist](specialty) [next week](date)?
+    - Show me slots for [general practice](specialty) on [Wednesday](date)
+    - When can I see a [pediatrician](specialty)?
+    - What's available on [2024-12-10](date)?
+    - Do you have any [morning](time_range) slots on [Tuesday](date)?
+    - Check availability for [orthopedics](specialty)
+
+# ─── provide_patient_info ─────────────────────────────────────────────────────
+- intent: provide_patient_info
+  examples: |
+    - My name is [John Doe](patient_name)
+    - I'm [Jane Smith](patient_name), my phone is [0712345678](phone_number)
+    - [Mary Wanjiku](patient_name), date of birth [1990-05-15](date_of_birth)
+    - My ID number is [12345678](id_number)
+    - Name: [Samuel Odhiambo](patient_name), phone: [0798765432](phone_number)
+    - I was born on [March 12, 1985](date_of_birth)
+    - My national ID is [A1234567](id_number)
+    - Patient name [Grace Achieng](patient_name), DOB [1995-08-20](date_of_birth)
+    - Phone number [0722123456](phone_number)
+    - My details: [Peter Kamau](patient_name), [0733456789](phone_number), born [1980-01-01](date_of_birth)
+    - ID: [98765432](id_number)
+    - My name's [Fatima Hassan](patient_name)
+    - Contact: [0711222333](phone_number)
+    - DOB is [1975-11-30](date_of_birth)
+    - Giving my info: [Robert Njoroge](patient_name), ID [55667788](id_number)
+
+# ─── confirm ──────────────────────────────────────────────────────────────────
+- intent: confirm
+  examples: |
+    - yes
+    - yeah
+    - yep
+    - sure
+    - that's correct
+    - confirm
+    - ok
+    - okay
+    - sounds good
+    - yes please
+    - absolutely
+    - of course
+    - that works
+    - go ahead
+    - correct
+
+# ─── deny ─────────────────────────────────────────────────────────────────────
+- intent: deny
+  examples: |
+    - no
+    - nope
+    - no thanks
+    - that's not right
+    - cancel that
+    - I don't want to
+    - negative
+    - not quite
+    - that's wrong
+    - no that's incorrect
+    - I'd rather not
+    - actually no
+    - not at that time
+    - that doesn't work
+    - no please
+
+# ─── ask_wait_time ────────────────────────────────────────────────────────────
+- intent: ask_wait_time
+  examples: |
+    - How long is the wait time?
+    - What's the waiting time at the clinic?
+    - How long will I wait?
+    - Is there a long queue today?
+    - How many people are ahead of me?
+    - What's the average wait time?
+    - How long does a consultation take?
+    - Is the clinic busy today?
+    - How long should I expect to wait?
+    - What's the current wait time for [cardiology](specialty)?
+    - How long do appointments usually last?
+    - Is it busy right now?
+    - How long will the appointment be?
+    - What's the queue like?
+    - Do I need to wait long?
+
+# ─── ask_directions ───────────────────────────────────────────────────────────
+- intent: ask_directions
+  examples: |
+    - Where is the clinic located?
+    - How do I get to the clinic?
+    - What's the address?
+    - Where are you located?
+    - How do I find the clinic?
+    - What's the clinic's address?
+    - Where should I go for my appointment?
+    - Is there parking available?
+    - How far is the clinic from town?
+    - What floor is the clinic on?
+    - How do I get to the reception?
+    - Where do I check in?
+    - Is there a map of the clinic?
+    - Which entrance should I use?
+    - Give me directions to the clinic
+
+# ─── out_of_scope ─────────────────────────────────────────────────────────────
+- intent: out_of_scope
+  examples: |
+    - What's the weather today?
+    - Tell me a joke
+    - What's the stock price?
+    - Who won the football match?
+    - Can you help me with my taxes?
+    - What's the best restaurant nearby?
+    - How do I fix my computer?
+    - What's the news today?
+    - Can you write code for me?
+    - What's the meaning of life?
+    - Order me a pizza
+    - Book me a flight
+    - What movies are showing?
+    - How's the traffic?
+    - Tell me about the weather forecast
+
+# ─── Synonym definitions ──────────────────────────────────────────────────────
+- synonym: general practitioner
+  examples: |
+    - GP
+    - general doctor
+    - family doctor
+    - general physician
+
+- synonym: cardiologist
+  examples: |
+    - heart doctor
+    - heart specialist
+    - cardiac doctor
+    - heart physician
+
+- synonym: dermatologist
+  examples: |
+    - skin doctor
+    - skin specialist
+    - skin physician
+
+- synonym: pediatrician
+  examples: |
+    - kids doctor
+    - children's doctor
+    - child specialist
+    - children specialist
+
+- synonym: orthopedic
+  examples: |
+    - bone doctor
+    - joint doctor
+    - bone specialist
+
+- synonym: gynecologist
+  examples: |
+    - women's doctor
+    - OB-GYN
+    - OBGYN
+
+# ─── Lookup tables ────────────────────────────────────────────────────────────
+- lookup: doctor_name
+  examples: |
+    - data/lookup/doctor_names.txt
+
+- lookup: specialty
+  examples: |
+    - data/lookup/medical_specialties.txt

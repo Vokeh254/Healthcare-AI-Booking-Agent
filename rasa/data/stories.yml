@@ -1,0 +1,213 @@
+version: "3.1"
+
+stories:
+
+# ─── 1. Happy path: full booking flow ─────────────────────────────────────────
+- story: happy_path_booking
+  steps:
+    - intent: greet
+    - action: utter_greet
+    - intent: book_appointment
+      entities:
+        - specialty: "cardiology"
+    - action: action_check_availability
+    - action: booking_form
+    - active_loop: booking_form
+    - slot_was_set:
+        - specialty: "cardiology"
+    - active_loop: null
+    - action: utter_confirm_booking
+    - intent: confirm
+    - slot_was_set:
+        - confirmed: true
+    - action: action_book_appointment
+    - action: utter_booking_success
+
+# ─── 2. Booking with explicit doctor and date ─────────────────────────────────
+- story: booking_with_doctor_and_date
+  steps:
+    - intent: greet
+    - action: utter_greet
+    - intent: book_appointment
+      entities:
+        - doctor_name: "Dr. Kimani"
+        - date: "Friday"
+        - time: "10am"
+    - action: booking_form
+    - active_loop: booking_form
+    - slot_was_set:
+        - doctor_name: "Dr. Kimani"
+        - appointment_date: "Friday"
+        - appointment_time: "10am"
+    - active_loop: null
+    - action: utter_confirm_booking
+    - intent: confirm
+    - action: action_book_appointment
+    - action: utter_booking_success
+
+# ─── 3. Reschedule flow ───────────────────────────────────────────────────────
+- story: reschedule_flow
+  steps:
+    - intent: greet
+    - action: utter_greet
+    - intent: reschedule_appointment
+      entities:
+        - appointment_id: "APT-001"
+    - action: reschedule_form
+    - active_loop: reschedule_form
+    - slot_was_set:
+        - appointment_id: "APT-001"
+    - active_loop: null
+    - action: utter_confirm_booking
+    - intent: confirm
+    - action: action_reschedule_appointment
+    - action: utter_reschedule_success
+
+# ─── 4. Cancellation flow ─────────────────────────────────────────────────────
+- story: cancellation_flow
+  steps:
+    - intent: cancel_appointment
+      entities:
+        - appointment_id: "APT-456"
+    - action: utter_cancel_confirm
+    - intent: confirm
+    - action: action_cancel_appointment
+    - action: utter_cancel_success
+
+- story: cancellation_no_id
+  steps:
+    - intent: cancel_appointment
+    - action: utter_ask_appointment_id
+    - intent: provide_patient_info
+      entities:
+        - appointment_id: "APT-123"
+    - slot_was_set:
+        - appointment_id: "APT-123"
+    - action: utter_cancel_confirm
+    - intent: confirm
+    - action: action_cancel_appointment
+    - action: utter_cancel_success
+
+# ─── 5. Availability check then book ─────────────────────────────────────────
+- story: availability_check_then_book
+  steps:
+    - intent: check_availability
+      entities:
+        - specialty: "dermatology"
+        - date: "Monday"
+    - action: action_check_availability
+    - intent: book_appointment
+    - action: booking_form
+    - active_loop: booking_form
+    - active_loop: null
+    - action: utter_confirm_booking
+    - intent: confirm
+    - action: action_book_appointment
+    - action: utter_booking_success
+
+# ─── 6. No availability ───────────────────────────────────────────────────────
+- story: unhappy_path_no_availability
+  steps:
+    - intent: check_availability
+      entities:
+        - specialty: "cardiology"
+        - date: "tomorrow"
+    - action: action_check_availability
+    - action: utter_no_availability
+    - intent: book_appointment
+      entities:
+        - date: "next week"
+    - action: action_check_availability
+
+# ─── 7. Mid-flow clarifying question ─────────────────────────────────────────
+- story: mid_flow_clarifying_question
+  steps:
+    - intent: book_appointment
+    - action: booking_form
+    - active_loop: booking_form
+    - intent: ask_directions
+    - action: utter_directions
+    - action: booking_form
+    - active_loop: booking_form
+    - active_loop: null
+    - action: utter_confirm_booking
+    - intent: confirm
+    - action: action_book_appointment
+    - action: utter_booking_success
+
+# ─── 8. Fallback and recovery ─────────────────────────────────────────────────
+- story: fallback_and_recovery
+  steps:
+    - intent: greet
+    - action: utter_greet
+    - action: action_default_fallback
+    - action: utter_fallback
+    - intent: book_appointment
+    - action: booking_form
+    - active_loop: booking_form
+    - active_loop: null
+    - action: utter_confirm_booking
+    - intent: confirm
+    - action: action_book_appointment
+    - action: utter_booking_success
+
+# ─── 9. Triple fallback → escalate ───────────────────────────────────────────
+- story: triple_fallback_escalation
+  steps:
+    - action: action_default_fallback
+    - action: utter_fallback
+    - action: action_default_fallback
+    - action: utter_fallback
+    - action: action_default_fallback
+    - action: action_escalate_to_human
+    - action: utter_escalate
+
+# ─── 10. Out of scope ─────────────────────────────────────────────────────────
+- story: graceful_out_of_scope
+  steps:
+    - intent: greet
+    - action: utter_greet
+    - intent: out_of_scope
+    - action: utter_out_of_scope
+    - intent: book_appointment
+    - action: booking_form
+    - active_loop: booking_form
+    - active_loop: null
+    - action: utter_confirm_booking
+    - intent: confirm
+    - action: action_book_appointment
+    - action: utter_booking_success
+
+# ─── 11. Deny booking confirmation ────────────────────────────────────────────
+- story: deny_booking_confirmation
+  steps:
+    - intent: book_appointment
+    - action: booking_form
+    - active_loop: booking_form
+    - active_loop: null
+    - action: utter_confirm_booking
+    - intent: deny
+    - slot_was_set:
+        - confirmed: false
+    - action: utter_ask_doctor
+
+# ─── 12. Patient info provision ───────────────────────────────────────────────
+- story: provide_patient_info_during_booking
+  steps:
+    - intent: book_appointment
+    - action: action_fetch_patient_record
+    - action: booking_form
+    - active_loop: booking_form
+    - intent: provide_patient_info
+      entities:
+        - patient_name: "John Doe"
+        - phone_number: "0712345678"
+    - slot_was_set:
+        - patient_name: "John Doe"
+        - phone_number: "0712345678"
+    - active_loop: booking_form
+    - active_loop: null
+    - action: utter_confirm_booking
+    - intent: confirm
+    - action: action_book_appointment
+    - action: utter_booking_success

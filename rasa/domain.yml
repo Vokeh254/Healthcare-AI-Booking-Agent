@@ -1,0 +1,226 @@
+version: "3.1"
+
+intents:
+  - greet
+  - goodbye
+  - book_appointment
+  - reschedule_appointment
+  - cancel_appointment
+  - check_availability
+  - provide_patient_info
+  - confirm
+  - deny
+  - ask_wait_time
+  - ask_directions
+  - out_of_scope
+
+entities:
+  - doctor_name
+  - specialty
+  - date
+  - time
+  - time_range
+  - appointment_type
+  - patient_name
+  - phone_number
+  - date_of_birth
+  - id_number
+  - appointment_id
+
+slots:
+  patient_name:
+    type: text
+    mappings:
+      - type: from_entity
+        entity: patient_name
+  patient_id:
+    type: text
+    mappings:
+      - type: custom
+  phone_number:
+    type: text
+    mappings:
+      - type: from_entity
+        entity: phone_number
+  doctor_name:
+    type: text
+    mappings:
+      - type: from_entity
+        entity: doctor_name
+  specialty:
+    type: categorical
+    values:
+      - general
+      - cardiology
+      - pediatrics
+      - dermatology
+      - orthopedics
+      - gynecology
+    mappings:
+      - type: from_entity
+        entity: specialty
+  appointment_date:
+    type: text
+    mappings:
+      - type: from_entity
+        entity: date
+  appointment_time:
+    type: text
+    mappings:
+      - type: from_entity
+        entity: time
+  appointment_type:
+    type: categorical
+    values:
+      - consultation
+      - follow-up
+      - lab test
+      - vaccination
+    mappings:
+      - type: from_entity
+        entity: appointment_type
+  appointment_id:
+    type: text
+    mappings:
+      - type: from_entity
+        entity: appointment_id
+  new_date:
+    type: text
+    mappings:
+      - type: custom
+  new_time:
+    type: text
+    mappings:
+      - type: custom
+  confirmed:
+    type: bool
+    mappings:
+      - type: from_intent
+        intent: confirm
+        value: true
+      - type: from_intent
+        intent: deny
+        value: false
+  fallback_count:
+    type: float
+    initial_value: 0
+    mappings:
+      - type: custom
+
+forms:
+  booking_form:
+    required_slots:
+      - patient_name
+      - phone_number
+      - appointment_date
+      - appointment_time
+      - appointment_type
+  reschedule_form:
+    required_slots:
+      - appointment_id
+      - new_date
+      - new_time
+  cancellation_form:
+    required_slots:
+      - appointment_id
+
+responses:
+  utter_greet:
+    - text: "Hello! I'm your clinic booking assistant. How can I help you today? You can book, reschedule, or cancel an appointment."
+    - text: "Welcome to the clinic booking system! Would you like to book an appointment, check availability, or manage an existing booking?"
+
+  utter_goodbye:
+    - text: "Goodbye! Take care and stay healthy."
+    - text: "Thank you for using our booking system. Goodbye!"
+
+  utter_ask_doctor:
+    - text: "Which doctor would you like to see, or do you have a preferred specialty? (e.g., cardiologist, dermatologist, general practitioner)"
+
+  utter_ask_specialty:
+    - text: "What type of doctor do you need? Available specialties: General Practice, Cardiology, Pediatrics, Dermatology, Orthopedics, Gynecology."
+
+  utter_ask_date:
+    - text: "What date would you prefer for your appointment?"
+    - text: "Which date works best for you?"
+
+  utter_ask_time:
+    - text: "What time would you prefer? We have morning (8am-12pm) and afternoon (1pm-5pm) slots available."
+    - text: "What time works for you?"
+
+  utter_ask_appointment_type:
+    - text: "What type of appointment is this? (consultation, follow-up, lab test, or vaccination)"
+
+  utter_ask_patient_name:
+    - text: "May I have your full name please?"
+
+  utter_ask_phone:
+    - text: "What phone number can we reach you on?"
+
+  utter_confirm_booking:
+    - text: "Just to confirm — you'd like to book a {appointment_type} appointment with {doctor_name} on {appointment_date} at {appointment_time}. Is that correct?"
+
+  utter_booking_success:
+    - text: "Your appointment has been confirmed! Booking reference: {appointment_id}. You'll receive an SMS confirmation shortly."
+
+  utter_booking_failed:
+    - text: "I'm sorry, I wasn't able to complete your booking at this time. Please try again or contact the clinic directly."
+
+  utter_no_availability:
+    - text: "I'm sorry, there are no available slots matching your request. Would you like to try a different date or doctor?"
+
+  utter_reschedule_success:
+    - text: "Your appointment has been rescheduled to {new_date} at {new_time}. A confirmation SMS will be sent to your phone."
+
+  utter_cancel_confirm:
+    - text: "Are you sure you want to cancel your appointment on {appointment_date}? This action cannot be undone."
+
+  utter_cancel_success:
+    - text: "Your appointment has been successfully cancelled. We hope to see you again soon."
+
+  utter_cancel_policy:
+    - text: "I'm sorry, appointments can only be cancelled more than 2 hours before the scheduled time. Please contact the clinic directly for urgent changes."
+
+  utter_ask_appointment_id:
+    - text: "Could you please provide your appointment reference number? It would have been sent to you in your confirmation SMS."
+
+  utter_appointment_not_found:
+    - text: "I couldn't find an appointment with those details. Please provide your booking reference number or contact the clinic directly."
+
+  utter_fallback:
+    - text: "I'm sorry, I didn't quite understand that. Could you rephrase your request? I can help you book, reschedule, or cancel appointments."
+    - text: "I'm not sure I understood. Could you say that differently? I'm here to help with appointment bookings."
+
+  utter_out_of_scope:
+    - text: "I'm a clinic appointment assistant, so I can only help with booking, rescheduling, or cancelling appointments. Is there something related I can help you with?"
+
+  utter_escalate:
+    - text: "I'm having trouble understanding your request. Would you like me to connect you with a clinic staff member, or would you like to start over?"
+    buttons:
+      - title: "Connect with staff"
+        payload: "/out_of_scope"
+      - title: "Start over"
+        payload: "/restart"
+
+  utter_session_start:
+    - text: "Hello! I'm your clinic booking assistant. How can I help you today?"
+
+  utter_ask_wait_time:
+    - text: "Our average wait time is currently 15-30 minutes. This may vary depending on the clinic's schedule."
+
+  utter_directions:
+    - text: "The clinic is located at 123 Health Avenue, Nairobi. We're open Monday-Saturday, 8am-6pm. Free parking is available on-site."
+
+actions:
+  - action_check_availability
+  - action_book_appointment
+  - action_reschedule_appointment
+  - action_cancel_appointment
+  - action_fetch_patient_record
+  - action_send_confirmation_sms
+  - action_session_start
+  - action_default_fallback
+  - action_escalate_to_human
+
+session_config:
+  session_expiration_time: 10
+  carry_over_slots_to_new_session: false

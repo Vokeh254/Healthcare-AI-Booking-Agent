@@ -1,0 +1,125 @@
+version: "3.1"
+
+rules:
+
+# ─── Always greet on first turn ────────────────────────────────────────────────
+- rule: Say hello on session start
+  conversation_start: true
+  steps:
+    - intent: greet
+    - action: utter_greet
+
+# ─── Activate booking form ────────────────────────────────────────────────────
+- rule: Activate booking form
+  steps:
+    - intent: book_appointment
+    - action: booking_form
+    - active_loop: booking_form
+
+# ─── Submit booking form ──────────────────────────────────────────────────────
+- rule: Submit booking form
+  condition:
+    - active_loop: booking_form
+  steps:
+    - action: booking_form
+    - active_loop: null
+    - slot_was_set:
+        - requested_slot: null
+    - action: utter_confirm_booking
+
+# ─── Activate reschedule form ─────────────────────────────────────────────────
+- rule: Activate reschedule form
+  steps:
+    - intent: reschedule_appointment
+    - action: reschedule_form
+    - active_loop: reschedule_form
+
+# ─── Submit reschedule form ───────────────────────────────────────────────────
+- rule: Submit reschedule form
+  condition:
+    - active_loop: reschedule_form
+  steps:
+    - action: reschedule_form
+    - active_loop: null
+    - slot_was_set:
+        - requested_slot: null
+    - action: utter_confirm_booking
+
+# ─── Activate cancellation form ───────────────────────────────────────────────
+- rule: Activate cancellation form
+  steps:
+    - intent: cancel_appointment
+    - action: cancellation_form
+    - active_loop: cancellation_form
+
+# ─── Submit cancellation form ─────────────────────────────────────────────────
+- rule: Submit cancellation form
+  condition:
+    - active_loop: cancellation_form
+  steps:
+    - action: cancellation_form
+    - active_loop: null
+    - slot_was_set:
+        - requested_slot: null
+    - action: utter_cancel_confirm
+
+# ─── Confirm booking after utter_confirm_booking ──────────────────────────────
+- rule: Execute booking on confirm
+  steps:
+    - intent: confirm
+    - slot_was_set:
+        - confirmed: true
+    - action: action_book_appointment
+
+# ─── Confirm reschedule after utter_confirm_booking ───────────────────────────
+- rule: Execute reschedule on confirm
+  steps:
+    - intent: confirm
+    - slot_was_set:
+        - confirmed: true
+    - action: action_reschedule_appointment
+
+# ─── Confirm cancellation ─────────────────────────────────────────────────────
+- rule: Execute cancellation on confirm
+  steps:
+    - action: utter_cancel_confirm
+    - intent: confirm
+    - action: action_cancel_appointment
+    - action: utter_cancel_success
+
+# ─── Fallback on low confidence ───────────────────────────────────────────────
+- rule: Trigger fallback on low confidence
+  steps:
+    - intent: nlu_fallback
+    - action: action_default_fallback
+    - action: utter_fallback
+
+# ─── Handle out of scope ──────────────────────────────────────────────────────
+- rule: Respond to out of scope
+  steps:
+    - intent: out_of_scope
+    - action: utter_out_of_scope
+
+# ─── Goodbye ──────────────────────────────────────────────────────────────────
+- rule: Say goodbye
+  steps:
+    - intent: goodbye
+    - action: utter_goodbye
+
+# ─── Answer wait time questions ───────────────────────────────────────────────
+- rule: Answer wait time question
+  steps:
+    - intent: ask_wait_time
+    - action: utter_ask_wait_time
+
+# ─── Answer directions questions ──────────────────────────────────────────────
+- rule: Answer directions question
+  steps:
+    - intent: ask_directions
+    - action: utter_directions
+
+# ─── Session start ────────────────────────────────────────────────────────────
+- rule: Session start
+  steps:
+    - action: action_session_start
+    - active_loop: null

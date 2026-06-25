@@ -1,0 +1,163 @@
+# ─── Networks ─────────────────────────────────────────────────────────────────
+networks:
+  backend_net:
+    driver: bridge
+    internal: true          # rasa, action-server, backend, mongodb — no public access
+  frontend_net:
+    driver: bridge           # frontend + backend — exposed to host
+
+# ─── Volumes ──────────────────────────────────────────────────────────────────
+volumes:
+  mongo_data:
+  rasa_models:
+
+# ─── Services ─────────────────────────────────────────────────────────────────
+services:
+
+  # ── MongoDB ────────────────────────────────────────────────────────────────
+  mongodb:
+    image: mongo:7.0
+    restart: unless-stopped
+    networks:
+      - backend_net
+    volumes:
+      - mongo_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: clinic_db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+
+  # ── Backend (FastAPI) ──────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    networks:
+      - backend_net
+      - frontend_net
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      MONGODB_URL: ${MONGODB_URL:-mongodb://mongodb:27017/clinic_db}
+      RASA_URL: ${RASA_URL:-http://rasa:5005}
+      RASA_TOKEN: ${RASA_TOKEN:-}
+      SECRET_KEY: ${SECRET_KEY}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  # ── Action Server (Rasa SDK) ────────────────────────────────────────────────
+  action-server:
+    build:
+      context: ./action_server
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    networks:
+      - backend_net
+    ports:
+      - "5055:5055"
+    env_file:
+      - .env
+    environment:
+      BACKEND_URL: ${BACKEND_URL:-http://backend:8000}
+      RASA_TOKEN: ${RASA_TOKEN:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5055/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # ── Rasa NLU / Dialogue Server ─────────────────────────────────────────────
+  rasa:
+    image: rasa/rasa:3.6.11-full
+    restart: unless-stopped
+    networks:
+      - backend_net
+    ports:
+      - "5005:5005"
+    volumes:
+      - ./rasa:/app
+      - rasa_models:/app/models
+    command: >
+      run
+      --enable-api
+      --cors "*"
+      --port 5005
+      --endpoints /app/endpoints.yml
+      --credentials /app/credentials.yml
+    environment:
+      RASA_TOKEN: ${RASA_TOKEN:-}
+    depends_on:
+      action-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5005/"]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 60s
+
+  # ── Frontend (React → nginx) ───────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_WS_URL: ${REACT_APP_WS_URL:-ws://localhost:8000/ws/chat}
+        VITE_API_URL: ${REACT_APP_API_URL:-http://localhost:8000/api}
+    restart: unless-stopped
+    networks:
+      - frontend_net
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:80"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # ── Mongo Express (dev profile only) ──────────────────────────────────────
+  mongo-express:
+    image: mongo-express:1.0.2
+    restart: unless-stopped
+    profiles:
+      - dev
+    networks:
+      - backend_net
+      - frontend_net
+    ports:
+      - "8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_SERVER: mongodb
+      ME_CONFIG_MONGODB_PORT: "27017"
+      ME_CONFIG_BASICAUTH_USERNAME: ${MONGO_EXPRESS_USER:-admin}
+      ME_CONFIG_BASICAUTH_PASSWORD: ${MONGO_EXPRESS_PASS:-admin}
+    depends_on:
+      mongodb:
+        condition: service_healthy
